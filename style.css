@@ -370,6 +370,47 @@ h1 span {
 
 .nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
 
+/* ---------- result page ---------- */
+.form { max-width: 380px; margin: 26px auto 0; display: grid; gap: 16px; text-align: left; }
+.field { display: grid; gap: 6px; }
+.field span { font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--muted); }
+.field input {
+  width: 100%;
+  padding: 13px 15px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+.field input:focus { outline: none; border-color: var(--fire-2); box-shadow: 0 0 0 3px rgba(255, 106, 61, .25); }
+.form .warn { margin-top: 0; text-align: center; }
+
+.score {
+  margin: 26px 0 10px;
+  font-family: "Baloo 2", sans-serif;
+  font-weight: 800;
+  font-size: clamp(84px, 22vw, 130px);
+  line-height: 1;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.score small { font-size: .42em; }
+.badge {
+  display: inline-block;
+  padding: 8px 22px;
+  border-radius: 999px;
+  border: 1px solid #34d67b;
+  background: rgba(52, 214, 123, .12);
+  color: #34d67b;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+.badge.fail { border-color: var(--fire-3); background: rgba(255, 61, 110, .14); color: #ffc2d1; }
+
 /* ---------- end ---------- */
 .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 22px; }
 .hint { margin-top: 14px; color: var(--muted); font-size: 14px; }

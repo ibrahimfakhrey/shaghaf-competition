@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Result | Shaghaf Competition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+
+  <main class="wrap">
+
+    <!-- LOGIN -->
+    <section id="locked" class="screen card hero">
+      <div class="flame" aria-hidden="true">🔒</div>
+      <p class="kicker">مسابقة شغف</p>
+      <h1>Exam <span>Result</span></h1>
+      <p class="sub">Enter the student name and the password to see the result.</p>
+
+      <form id="form" class="form" autocomplete="off">
+        <label class="field">
+          <span>Student name</span>
+          <input id="name" type="text" required autocapitalize="words" spellcheck="false">
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="pass" type="password" required>
+        </label>
+        <p id="err" class="warn" role="alert" hidden></p>
+        <button id="go" type="submit" class="btn primary big">Show result</button>
+      </form>
+    </section>
+
+    <!-- RESULT -->
+    <section id="shown" class="screen card hero" hidden>
+      <div class="flame" aria-hidden="true">🏆</div>
+      <p class="kicker">مسابقة شغف</p>
+      <h1 id="verdict"></h1>
+      <p class="sub">Shaghaf Competition · Python Challenge</p>
+
+      <div class="score">
+        <span id="score"></span><small id="total"></small>
+      </div>
+      <p id="badge" class="badge"></p>
+
+      <div><button id="lock" class="link">Close result</button></div>
+    </section>
+
+  </main>
+
+  <script src="result.js"></script>
+</body>
+</html>
