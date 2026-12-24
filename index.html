@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shaghaf Competition | Python Challenge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=JetBrains+Mono:wght@400;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+
+  <main class="wrap">
+
+    <!-- START -->
+    <section id="start" class="screen card hero">
+      <div class="flame" aria-hidden="true">🔥</div>
+      <p class="kicker">مسابقة شغف</p>
+      <h1>Shaghaf <span>Competition</span></h1>
+      <p class="sub">Python Challenge · 20 Questions</p>
+
+      <div class="student">
+        <span class="label">Student</span>
+        <span class="name">Mohamed Ali</span>
+      </div>
+
+      <ul class="rules">
+        <li><b>19</b> multiple-choice questions</li>
+        <li><b>1</b> coding task where you write real Python</li>
+        <li>You can go back and change any answer before you submit</li>
+      </ul>
+
+      <button id="startBtn" class="btn primary big">Start the challenge</button>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="quiz" class="screen" hidden>
+      <header class="top">
+        <div class="brand">🔥 Shaghaf</div>
+        <div class="who">Mohamed Ali</div>
+      </header>
+
+      <div class="progress"><div id="bar"></div></div>
+      <div id="dots" class="dots"></div>
+
+      <article class="card qcard">
+        <p id="qnum" class="qnum"></p>
+        <h2 id="qtext"></h2>
+        <pre id="qcode" class="snippet" hidden></pre>
+
+        <div id="options" class="options"></div>
+
+        <div id="codeTask" hidden>
+          <div class="editor">
+            <div class="editor-bar"><i></i><i></i><i></i><span>task.py</span></div>
+            <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
+              placeholder="# Write your Python code here..."></textarea>
+          </div>
+        </div>
+
+        <p id="warn" class="warn" hidden></p>
+      </article>
+
+      <footer class="nav">
+        <button id="prevBtn" class="btn ghost">← Back</button>
+        <button id="nextBtn" class="btn primary">Next →</button>
+      </footer>
+    </section>
+
+    <!-- END -->
+    <section id="end" class="screen card hero" hidden>
+      <div class="flame" aria-hidden="true">🏆</div>
+      <p class="kicker">مسابقة شغف</p>
+      <h1>Well done, <span>Mohamed Ali!</span></h1>
+      <p class="sub">Your answers are submitted. Your teacher will check them and tell you the result.</p>
+
+      <div class="student">
+        <span class="label">Finished in</span>
+        <span id="time" class="name"></span>
+      </div>
+
+      <div class="actions">
+        <button id="downloadBtn" class="btn primary">Download my answers</button>
+        <button id="copyBtn" class="btn ghost">Copy my answers</button>
+      </div>
+      <p class="hint">Send the answers file to your teacher.</p>
+      <button id="resetBtn" class="link">Start again</button>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
