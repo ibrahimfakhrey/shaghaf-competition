@@ -62,7 +62,8 @@ function save() {
 }
 
 function show(id) {
-  ["start", "quiz", "end"].forEach((s) => { $(s).hidden = s !== id; });
+  ["start", "face", "quiz", "end"].forEach((s) => { $(s).hidden = s !== id; });
+  if (id !== "face") stopCamera();
   window.scrollTo(0, 0);
 }
 
@@ -181,8 +182,149 @@ function answerSheet() {
   return lines.join("\n");
 }
 
+// ---------- face scan (runs fully in the browser, nothing is uploaded) ----------
+const VISION = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+const FACE_MODEL = "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite";
+const TICKS = 72;
+const HOLD_MS = 2400; // how long the face must stay in the circle
+
+let camStream = null;
+let detector = null;
+let scanFrame = 0;
+let scanProgress = 0;
+let scanLast = 0;
+
+function buildTicks() {
+  const svg = $("ticks");
+  if (svg.childElementCount) return;
+  for (let n = 0; n < TICKS; n++) {
+    const a = (n / TICKS) * 2 * Math.PI - Math.PI / 2;
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", 160 + 141 * Math.cos(a));
+    line.setAttribute("y1", 160 + 141 * Math.sin(a));
+    line.setAttribute("x2", 160 + 156 * Math.cos(a));
+    line.setAttribute("y2", 160 + 156 * Math.sin(a));
+    svg.appendChild(line);
+  }
+}
+
+function paintTicks() {
+  const lit = Math.round(scanProgress * TICKS);
+  const lines = $("ticks").children;
+  for (let n = 0; n < lines.length; n++) lines[n].classList.toggle("on", n < lit);
+}
+
+function faceStatus(text, kind) {
+  const el = $("faceStatus");
+  el.textContent = text;
+  el.className = "face-status" + (kind ? " " + kind : "");
+}
+
+function stopCamera() {
+  cancelAnimationFrame(scanFrame);
+  scanFrame = 0;
+  if (camStream) camStream.getTracks().forEach((t) => t.stop());
+  camStream = null;
+}
+
+function faceError(text) {
+  stopCamera();
+  faceStatus(text, "error");
+  $("retryBtn").hidden = false;
+}
+
+async function startFace() {
+  show("face");
+  buildTicks();
+  scanProgress = 0;
+  paintTicks();
+  $("faceid").classList.remove("ok");
+  $("beginBtn").disabled = true;
+  $("retryBtn").hidden = true;
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    return faceError("This browser cannot open the camera.");
+  }
+
+  faceStatus("Opening the camera...");
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 640 } },
+      audio: false
+    });
+  } catch (e) {
+    return faceError("Allow the camera to continue, then try again.");
+  }
+  const video = $("cam");
+  video.srcObject = camStream;
+  try { await video.play(); } catch (e) { /* autoplay handles it */ }
+
+  if (!detector) {
+    faceStatus("Loading the face scanner...");
+    try {
+      const mp = await import(VISION + "/vision_bundle.mjs");
+      const files = await mp.FilesetResolver.forVisionTasks(VISION + "/wasm");
+      detector = await mp.FaceDetector.createFromOptions(files, {
+        baseOptions: { modelAssetPath: FACE_MODEL },
+        runningMode: "VIDEO"
+      });
+    } catch (e) {
+      return faceError("The face scanner did not load. Check the internet and try again.");
+    }
+  }
+  if (!camStream) return; // the screen was left while loading
+
+  scanLast = performance.now();
+  scanFrame = requestAnimationFrame(scanLoop);
+}
+
+function scanLoop(now) {
+  if (!camStream) return;
+  const video = $("cam");
+  const dt = now - scanLast;
+  scanLast = now;
+
+  let hint = "Put your face inside the circle";
+  let good = false;
+
+  if (video.readyState >= 2 && video.videoWidth) {
+    let faces = [];
+    try { faces = detector.detectForVideo(video, now).detections; } catch (e) { faces = []; }
+    const face = faces.find((f) => f.categories[0].score > 0.6);
+    if (faces.length > 1) {
+      hint = "Only one face, please";
+    } else if (face) {
+      const b = face.boundingBox;
+      const cx = (b.originX + b.width / 2) / video.videoWidth;
+      const cy = (b.originY + b.height / 2) / video.videoHeight;
+      const size = b.width / Math.min(video.videoWidth, video.videoHeight);
+      if (size < 0.25) hint = "Move closer";
+      else if (Math.abs(cx - 0.5) > 0.2 || Math.abs(cy - 0.5) > 0.22) hint = "Move your face to the center";
+      else { good = true; hint = "Hold still..."; }
+    }
+  }
+
+  scanProgress += good ? dt / HOLD_MS : -dt / 1200;
+  scanProgress = Math.max(0, Math.min(1, scanProgress));
+  paintTicks();
+
+  if (scanProgress >= 1) {
+    stopCamera();
+    $("faceid").classList.add("ok");
+    faceStatus("Face detected ✓", "good");
+    $("beginBtn").disabled = false;
+    $("beginBtn").focus();
+    return;
+  }
+  faceStatus(hint);
+  scanFrame = requestAnimationFrame(scanLoop);
+}
+
 // ---------- events ----------
-$("startBtn").addEventListener("click", () => {
+$("startBtn").addEventListener("click", startFace);
+$("retryBtn").addEventListener("click", startFace);
+
+$("beginBtn").addEventListener("click", () => {
   if (!state.started) state.started = Date.now();
   save();
   show("quiz");

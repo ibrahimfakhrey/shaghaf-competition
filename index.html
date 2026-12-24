@@ -28,12 +28,35 @@
       </div>
 
       <ul class="rules">
+        <li>First, scan your face with the camera</li>
         <li><b>19</b> multiple-choice questions</li>
         <li><b>1</b> coding task where you write real Python</li>
         <li>You can go back and change any answer before you submit</li>
       </ul>
 
-      <button id="startBtn" class="btn primary big">Start the challenge</button>
+      <button id="startBtn" class="btn primary big">Scan my face to begin</button>
+    </section>
+
+    <!-- FACE SCAN -->
+    <section id="face" class="screen card hero" hidden>
+      <p class="kicker">Face ID</p>
+      <h1>Scan your <span>face</span></h1>
+
+      <div id="faceid" class="faceid">
+        <svg id="ticks" viewBox="0 0 320 320" aria-hidden="true"></svg>
+        <video id="cam" playsinline muted autoplay></video>
+        <div class="face-check" aria-hidden="true">
+          <svg viewBox="0 0 52 52"><path d="M14 27l8 8 16-17"/></svg>
+        </div>
+      </div>
+
+      <p id="faceStatus" class="face-status" role="status"></p>
+
+      <div class="actions">
+        <button id="retryBtn" class="btn ghost" hidden>Try again</button>
+        <button id="beginBtn" class="btn primary big" disabled>Start the questions</button>
+      </div>
+      <p class="hint">The camera video stays on this device. Nothing is recorded or uploaded.</p>
     </section>
 
     <!-- QUIZ -->

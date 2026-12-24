@@ -129,6 +129,59 @@ h1 span {
 .rules li::before { content: "✦"; position: absolute; left: 4px; color: var(--fire-1); }
 .rules b { color: var(--text); }
 
+/* ---------- face scan ---------- */
+.faceid {
+  position: relative;
+  width: min(300px, 78vw);
+  aspect-ratio: 1;
+  margin: 24px auto 16px;
+}
+#ticks { position: absolute; inset: 0; width: 100%; height: 100%; }
+#ticks line {
+  stroke: var(--line);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke .15s ease;
+}
+#ticks line.on { stroke: #34d67b; }
+#cam {
+  position: absolute;
+  inset: 9%;
+  width: 82%;
+  height: 82%;
+  border-radius: 50%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  background: #0d0816;
+}
+.face-check {
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(13, 8, 22, .72);
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+.faceid.ok .face-check { opacity: 1; }
+.face-check svg {
+  width: 42%;
+  fill: none;
+  stroke: #34d67b;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+}
+.faceid.ok .face-check svg { animation: draw .5s .15s ease forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+.face-status { min-height: 26px; font-weight: 700; font-size: 17px; }
+.face-status.error { color: #ffc2d1; }
+.face-status.good { color: #34d67b; }
+
 /* ---------- buttons ---------- */
 .btn {
   font: inherit;
@@ -330,4 +383,5 @@ h1 span {
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
+  .faceid.ok .face-check svg { stroke-dashoffset: 0; }
 }
